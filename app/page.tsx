@@ -1,101 +1,89 @@
-import Image from "next/image";
+'use client'
+import { useEffect, useState } from 'react'
+import AdminLayout from '@/components/AdminLayout'
 
-export default function Home() {
+interface DashboardData {
+  totalMembers: number
+  regularMembers: number
+  associateMembers: number
+  suspendedMembers: number
+  totalPosts: number
+  todayPosts: number
+  recentMembers: { id: string; nickname: string; email: string; member_type: string; created_at: string }[]
+  recentPosts: { id: string; title: string; author_nickname: string; created_at: string }[]
+}
+
+function StatCard({ label, value, color }: { label: string; value: number | null; color: string }) {
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+    <div className={`bg-white rounded-xl p-6 border-l-4 ${color}`}>
+      <p className="text-sm text-gray-500">{label}</p>
+      <p className="text-3xl font-bold text-gray-900 mt-1">{value ?? '-'}</p>
     </div>
-  );
+  )
+}
+
+export default function Dashboard() {
+  const [data, setData] = useState<DashboardData | null>(null)
+
+  useEffect(() => {
+    fetch('/api/admin/dashboard').then((r) => r.json()).then(setData)
+  }, [])
+
+  return (
+    <AdminLayout>
+      <h2 className="text-2xl font-bold text-gray-900 mb-6">대시보드</h2>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+        <StatCard label="전체 회원" value={data?.totalMembers ?? null} color="border-blue-500" />
+        <StatCard label="일반회원" value={data?.regularMembers ?? null} color="border-green-500" />
+        <StatCard label="준회원" value={data?.associateMembers ?? null} color="border-yellow-500" />
+        <StatCard label="정지 회원" value={data?.suspendedMembers ?? null} color="border-red-500" />
+        <StatCard label="전체 게시글" value={data?.totalPosts ?? null} color="border-purple-500" />
+        <StatCard label="오늘 게시글" value={data?.todayPosts ?? null} color="border-indigo-500" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-semibold text-gray-800 mb-4">최근 가입 회원</h3>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-gray-500 border-b">
+                <th className="text-left py-2">닉네임</th>
+                <th className="text-left py-2">유형</th>
+                <th className="text-left py-2">가입일</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data?.recentMembers?.map((m) => (
+                <tr key={m.id} className="border-b last:border-0">
+                  <td className="py-2">{m.nickname}</td>
+                  <td className="py-2 text-gray-600">{m.member_type}</td>
+                  <td className="py-2 text-gray-400">{new Date(m.created_at).toLocaleDateString('ko-KR')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="bg-white rounded-xl p-6 shadow-sm">
+          <h3 className="font-semibold text-gray-800 mb-4">최근 게시글</h3>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-gray-500 border-b">
+                <th className="text-left py-2">제목</th>
+                <th className="text-left py-2">작성자</th>
+                <th className="text-left py-2">작성일</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data?.recentPosts?.map((p) => (
+                <tr key={p.id} className="border-b last:border-0">
+                  <td className="py-2 max-w-[150px] truncate">{p.title}</td>
+                  <td className="py-2 text-gray-600">{p.author_nickname}</td>
+                  <td className="py-2 text-gray-400">{new Date(p.created_at).toLocaleDateString('ko-KR')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </AdminLayout>
+  )
 }
